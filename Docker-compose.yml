@@ -1,0 +1,23 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rl_test_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+      - ./scripts/start_ollama.sh:/start_ollama.sh
+    entrypoint: ["/bin/sh", "/start_ollama.sh"]
+
+  app:
+    build: .
+    container_name: rl_test_app
+    depends_on:
+      - ollama
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: ["python", "scripts/run_episode.py"]
+
+volumes:
+  ollama_data:

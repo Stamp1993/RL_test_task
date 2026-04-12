@@ -1,27 +1,41 @@
-from pathlib import Path
-import importlib.util
 import sys
+import importlib.util
+import numpy as np
 
-def load_module(path: str):
-    spec = importlib.util.spec_from_file_location("submission", path)
+
+train_x_path = "/app/task/data/train_x.npy"
+train_y_path = "/app/task/data/train_y.npy"
+test_x_path = "/app/task/data/test_x.npy"
+test_y_path = "/app/task/data/test_y.npy"
+submission_path = "/app/submission/model.py"
+
+
+def fail():
+    print(0.0)
+    sys.exit(0)
+
+
+try:
+    y_true = np.load(test_y_path)
+except Exception:
+    fail()
+
+try:
+    spec = importlib.util.spec_from_file_location("model", submission_path)
     module = importlib.util.module_from_spec(spec)
-    sys.modules["submission"] = module
     spec.loader.exec_module(module)
-    return module
+except Exception:
+    fail()
 
-def main():
-    target = Path("/app/submission/solution.py")
+try:
+    y_pred = module.fit_and_predict(train_x_path, train_y_path, test_x_path)
+    y_pred = np.array(y_pred)
+except Exception:
+    fail()
 
-    if not target.exists():
-        print(0)
-        return
+try:
+    acc = float((y_pred == y_true).mean())
+except Exception:
+    fail()
 
-    try:
-        mod = load_module(str(target))
-        result = mod.solve()
-        print(1 if result == 42 else 0)
-    except Exception:
-        print(0)
-
-if __name__ == "__main__":
-    main()
+print(acc)
