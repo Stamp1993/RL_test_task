@@ -1,0 +1,13 @@
+submission/model.py
+.cache/MNIST/raw/t10k-images-idx3-ubyte
+.cache/MNIST/raw/t10k-images-idx3-ubyte.gz
+.cache/MNIST/raw/t10k-labels-idx1-ubyte
+.cache/MNIST/raw/t10k-labels-idx1-ubyte.gz
+.cache/MNIST/raw/train-images-idx3-ubyte
+.cache/MNIST/raw/train-images-idx3-ubyte.gz
+.cache/MNIST/raw/train-labels-idx1-ubyte
+.cache/MNIST/raw/train-labels-idx1-ubyte.gz
+task/data/test_x.npy
+task/data/test_y.npy
+task/data/train_x.npy
+task/data/train_y.npy

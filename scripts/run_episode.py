@@ -207,7 +207,15 @@ def main() -> None:
         score, stdout, stderr = run_judge()
         best_score = max(best_score, score)
 
+
         print(f"ITERATION {iteration}: judge score = {score:.6f}")
+        if stdout.strip():
+            print("JUDGE STDOUT:")
+            print(stdout.strip())
+
+        if stderr.strip():
+            print("JUDGE STDERR:")
+            print(stderr.strip())
 
         latest_judge_result = format_judge_result(
             score=score,
