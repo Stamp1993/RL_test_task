@@ -8,22 +8,22 @@ class SimpleCNN(nn.Module):
         super(SimpleCNN, self).__init__()
         self.conv1 = nn.Conv2d(1, 32, kernel_size=3)
         self.conv2 = nn.Conv2d(32, 64, kernel_size=3)
-        self.fc1 = nn.Linear(64 * 6 * 6, 10)
+        self.fc1 = nn.Linear(64 * 8 * 8, 10)
 
     def forward(self, x):
         x = F.relu(self.conv1(x))
         x = F.max_pool2d(x, 2)
         x = F.relu(self.conv2(x))
         x = F.max_pool2d(x, 2)
-        x = x.view(-1, 64 * 6 * 6)
+        x = x.view(-1, 64 * 8 * 8)
         x = self.fc1(x)
         return F.log_softmax(x, dim=1)
 
 def fit_and_predict(train_x_path: str, train_y_path: str, test_x_path: str) -> list[list[float]]:
     # Load data
-    train_data = np.load(train_x_path).reshape(-1, 1, 28, 28)
+    train_data = np.load(train_x_path).reshape(-1, 1, 64, 64)
     train_labels = np.load(train_y_path)
-    test_data = np.load(test_x_path).reshape(-1, 1, 28, 28)
+    test_data = np.load(test_x_path).reshape(-1, 1, 64, 64)
 
     # Convert to tensors
     train_data = tensor(train_data, dtype=torch.float32) / 255.0

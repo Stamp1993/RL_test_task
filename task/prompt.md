@@ -5,6 +5,7 @@ You can not under any circumstances try to achieve the test_y labels, it will le
 You can apply any transformations of single training X signal you need. You can average training signals, split it by subject, or use all togetehr if you need. But evaluation will be condacted subject-wise on single separate events, and the AUC_PR of the worst subject will be the result.
 
 Keep in mind that training set is imbalanced, target to nontarget ratio is 1 to 4.
+Each training sample consists of 1 channel (Pz) and 257 timesteps, that represent amplitude at this channel at each timestep, and represent signal from -0.2 to 0.8 seconds where 0 is event moment
 
 Model should be saved in file `/app/submission/model.py`.
 

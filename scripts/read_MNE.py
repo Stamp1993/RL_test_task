@@ -57,13 +57,42 @@ def break_raw_into_epochs(raw, tmin=-0.2, tmax=0.8):
     return subject_events
 
 def select_target_nontarget(subject_events):
-    target_indices = [0, 6, 12, 18, 24]
-    nontarget_indices = [i for i in range(subject_events.shape[0]) if i not in target_indices]
-    target_events = subject_events[np.array(target_indices)]
-    nontarget_events = subject_events[np.array(nontarget_indices)]
-    return target_events, nontarget_events
+    print(subject_events.shape)
+    targ = subject_events[[0, 6, 12, 18, 24]]
+    print(targ.shape)
+    
+    # Concatenate all target epochs for the participant into one collection (no reshaping)
+    target_epochs = []
+    for epoch in targ:
+        
+        if epoch is not None:
+            print(epoch.shape)
+            target_epochs.append(epoch)  # Append each epoch as a 1D array
+    
+    target_combined = np.concatenate(target_epochs, axis=0)  # Concatenate to form a 2D array
+
+    # Select non-target epochs (all other indices)
+    non_target_indices = [i for i in range(subject_events.shape[0]) if i not in (0, 6, 12, 18, 24)]
+    nontarg = subject_events[non_target_indices]
+
+    # Concatenate all non-target epochs for the participant into one collection (no reshaping)
+    nontarget_epochs = []
+    for epoch in nontarg:
+        if epoch is not None:
+            nontarget_epochs.append(epoch)  # Append each epoch as a 1D array
+    nontarget_combined = np.concatenate(nontarget_epochs, axis=0)  # Concatenate to form a 2D array
+
+
+    # Remove the middle dimension (squeeze the shape)
+    target_combined = np.squeeze(target_combined)
+    nontarget_combined = np.squeeze(nontarget_combined)
+
+
+
+    return target_combined, nontarget_combined
 
 def train_test_split_events(target_events, nontarget_events, test_size=0.2, random_state=42):
+
     X = np.concatenate((target_events, nontarget_events), axis=0)
     y = np.concatenate((np.ones(len(target_events)), np.zeros(len(nontarget_events))), axis=0)
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size, random_state=random_state)
@@ -89,10 +118,12 @@ def main():
 
     for i, subject_target, subject_nontarget in zip(range(len(all_subject_events)), all_target_events, all_nontarget_events):
         X_train, X_test, y_train, y_test = train_test_split_events(subject_target, subject_nontarget)
-        np.save(DATA_DIR / f"subject_{i+1}_train_x.npy", X_train)
-        np.save(DATA_DIR / f"subject_{i+1}_train_y.npy", y_train)
-        np.save(DATA_DIR / f"subject_{i+1}_test_x.npy", X_test)
-        np.save(DATA_DIR / f"subject_{i+1}_test_y.npy", y_test)
+        print(X_train.dtype, X_train.shape)
+        print(type(X_train[0]))
+        np.save(DATA_DIR / f"subject_{i+1}_train_x.npy", X_train.astype(np.float32))
+        np.save(DATA_DIR / f"subject_{i+1}_train_y.npy", y_train.astype(np.float32))
+        np.save(DATA_DIR / f"subject_{i+1}_test_x.npy", X_test.astype(np.float32))
+        np.save(DATA_DIR / f"subject_{i+1}_test_y.npy", y_test.astype(np.float32))
 
 if __name__ == "__main__":
     main()

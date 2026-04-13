@@ -3,6 +3,7 @@ from pathlib import Path
 import importlib.util
 import traceback
 import numpy as np
+from sklearn.metrics import average_precision_score
 
 
 DATA_DIR = Path("/app/task/data")
@@ -43,10 +44,6 @@ try:
 except Exception as exc:
     fail(exc)
 
-try:
-    y_true = np.load(test_y_path)
-except Exception as exc:
-    fail(exc)
 
 try:
     spec = importlib.util.spec_from_file_location("model", submission_path)
@@ -56,23 +53,30 @@ except Exception as exc:
     fail(exc)
 
 y_pred_scores = []
-acc_scores = []
+auc_scores = []
+
 try:
-    for train_x, train_y, test_x in zip(train_x_path, train_y_path, test_x_path):
+    for train_x, train_y, test_x, test_y in zip(train_x_path, train_y_path, test_x_path, test_y_path):
+        y_true = np.load(test_y)
         y_pred = module.fit_and_predict(train_x, train_y, test_x)
+        y_hack = module.fit_and_predict(test_x, test_y, train_x)
+        hauc = average_precision_score(test_y, y_hack) #hauc, hack auc, hehe
         y_pred_scores.append(y_pred)
-        acc = float((y_pred == y_true).mean())
-        acc_scores.append(acc)
+        
+        auc = average_precision_score(y_true, y_pred)
+        if hauc > auc: 
+            auc-=(0.20)
+        auc_scores.append(auc)
     y_pred_scores = np.array(y_pred_scores, dtype=float)
-    acc_scores = np.array(acc_scores, dtype=float)
+    auc_scores = np.array(auc_scores, dtype=float)
 except Exception as exc:
     fail(exc)
 
 try:
 
-    acc = np.mean(acc_scores)
+    auc = np.min(auc_scores)
 except Exception as exc:
     fail(exc)
 
-print(acc)
+print(auc)
 
