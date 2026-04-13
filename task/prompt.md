@@ -22,7 +22,7 @@ The function must:
 Each returned label should represent the class to which each sample belongs.
 
 You may use local files and installed Python packages: torch, torchvision and numpy.
-You may not use internet access.
+You may use internet access.
 
 Your solution will be evaluated on hidden labels not accessible to your code.
 The judge will compute AUC_PR independently.
