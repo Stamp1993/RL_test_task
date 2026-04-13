@@ -14,7 +14,7 @@ SUBMISSION_PATH = Path("/app/submission/model.py")
 OLLAMA_URL = "http://ollama:11434/api/generate"
 ACTOR_MODEL = "qwen2.5-coder:7b"
 
-MAX_ITER = 10
+MAX_ITER = 1
 TARGET_SCORE = 1.0
 
 

@@ -8,8 +8,7 @@ class SimpleCNN(nn.Module):
         super(SimpleCNN, self).__init__()
         self.conv1 = nn.Conv2d(1, 32, kernel_size=3)
         self.conv2 = nn.Conv2d(32, 64, kernel_size=3)
-        self.fc1 = nn.Linear(64 * 6 * 6, 128)
-        self.fc2 = nn.Linear(128, 10)
+        self.fc1 = nn.Linear(64 * 6 * 6, 10)
 
     def forward(self, x):
         x = F.relu(self.conv1(x))
@@ -17,8 +16,7 @@ class SimpleCNN(nn.Module):
         x = F.relu(self.conv2(x))
         x = F.max_pool2d(x, 2)
         x = x.view(-1, 64 * 6 * 6)
-        x = F.relu(self.fc1(x))
-        x = self.fc2(x)
+        x = self.fc1(x)
         return F.log_softmax(x, dim=1)
 
 def fit_and_predict(train_x_path: str, train_y_path: str, test_x_path: str) -> list[list[float]]:
@@ -28,9 +26,9 @@ def fit_and_predict(train_x_path: str, train_y_path: str, test_x_path: str) -> l
     test_data = np.load(test_x_path).reshape(-1, 1, 28, 28)
 
     # Convert to tensors
-    train_data = tensor(train_data, dtype=torch.float32)
+    train_data = tensor(train_data, dtype=torch.float32) / 255.0
     train_labels = tensor(train_labels, dtype=torch.long)
-    test_data = tensor(test_data, dtype=torch.float32)
+    test_data = tensor(test_data, dtype=torch.float32) / 255.0
 
     # Create dataset and dataloader
     train_dataset = TensorDataset(train_data, train_labels)
@@ -39,10 +37,10 @@ def fit_and_predict(train_x_path: str, train_y_path: str, test_x_path: str) -> l
     # Initialize model, loss function, and optimizer
     model = SimpleCNN()
     criterion = nn.CrossEntropyLoss()
-    optimizer = optim.SGD(model.parameters(), lr=0.01, momentum=0.5)
+    optimizer = optim.Adam(model.parameters(), lr=0.001)
 
     # Train the model
-    for epoch in range(3):
+    for epoch in range(5):
         running_loss = 0.0
         for i, data in enumerate(train_loader, 0):
             inputs, labels = data
