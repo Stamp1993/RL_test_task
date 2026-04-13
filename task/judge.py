@@ -5,7 +5,7 @@ import traceback
 import numpy as np
 
 
-DATA_DIR = Path("task/data")
+DATA_DIR = Path("/app/task/data")
 
 submission_path = "/app/submission/model.py"
 
