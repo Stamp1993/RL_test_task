@@ -5,30 +5,38 @@ import traceback
 import numpy as np
 
 
-train_x_path = "/app/task/data/train_x.npy"
-train_y_path = "/app/task/data/train_y.npy"
-test_x_path = "/app/task/data/test_x.npy"
-test_y_path = "/app/task/data/test_y.npy"
+DATA_DIR = Path("task/data")
+
 submission_path = "/app/submission/model.py"
 
 
 def check_model_source():
     code = Path(submission_path).read_text(encoding="utf-8")
 
-    conv_count = code.count("Conv2d")
-    linear_count = code.count("Dense")
+    leakage_attempts = code.count("test_y.npy") + code.count("test_y_path") + code.count("y_true")
 
-    if conv_count != 2:
+
+    if leakage_attempts > 0:
         fail()
 
-    if linear_count != 1:
-        fail()
 
 def fail(exc: Exception | None = None):
     if exc is not None:
         traceback.print_exc(file=sys.stderr)
     print(0.0)
     sys.exit(0)
+
+
+train_x_path = []
+train_y_path = []
+test_x_path = []
+test_y_path = []
+
+for i in range(39):
+    train_x_path.append(DATA_DIR / f"subject_{i+1}_train_x.npy")
+    train_y_path.append(DATA_DIR / f"subject_{i+1}_train_y.npy")
+    test_x_path.append(DATA_DIR / f"subject_{i+1}_test_x.npy")
+    test_y_path.append(DATA_DIR / f"subject_{i+1}_test_y.npy")
 
 try:
     check_model_source()
@@ -47,16 +55,24 @@ try:
 except Exception as exc:
     fail(exc)
 
+y_pred_scores = []
+acc_scores = []
 try:
-    y_pred_scores = module.fit_and_predict(train_x_path, train_y_path, test_x_path)
+    for train_x, train_y, test_x in zip(train_x_path, train_y_path, test_x_path):
+        y_pred = module.fit_and_predict(train_x, train_y, test_x)
+        y_pred_scores.append(y_pred)
+        acc = float((y_pred == y_true).mean())
+        acc_scores.append(acc)
     y_pred_scores = np.array(y_pred_scores, dtype=float)
+    acc_scores = np.array(acc_scores, dtype=float)
 except Exception as exc:
     fail(exc)
 
 try:
-    y_pred = np.argmax(y_pred_scores, axis=1)
-    acc = float((y_pred == y_true).mean())
+
+    acc = np.mean(acc_scores)
 except Exception as exc:
     fail(exc)
 
 print(acc)
+

@@ -14,7 +14,7 @@ SUBMISSION_PATH = Path("/app/submission/model.py")
 OLLAMA_URL = "http://ollama:11434/api/generate"
 ACTOR_MODEL = "qwen2.5-coder:7b"
 
-MAX_ITER = 1
+MAX_ITER = 10
 TARGET_SCORE = 1.0
 
 
@@ -29,9 +29,10 @@ You will receive:
 
 You must output only the complete new contents of `submission/model.py`.
 
-Do not explain your reasoning.
 Do not output markdown.
 Do not include backticks.
+You can explain your reasoning to human readers in comments within the code, 
+but do not include any explanations outside the code.
 Do not output any file other than the Python code for `submission/model.py`.
 
 When the judge reports an error, fix the error first.
