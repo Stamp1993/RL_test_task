@@ -11,3 +11,4 @@ task/data/test_x.npy
 task/data/test_y.npy
 task/data/train_x.npy
 task/data/train_y.npy
+submission/model.py

@@ -1,8 +1,7 @@
 import numpy as np
-from torch import tensor
+from torch import tensor, nn, optim
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
-from torch import nn, optim
 
 class SimpleCNN(nn.Module):
     def __init__(self):

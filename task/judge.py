@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 import importlib.util
 import traceback
 import numpy as np
@@ -11,12 +12,28 @@ test_y_path = "/app/task/data/test_y.npy"
 submission_path = "/app/submission/model.py"
 
 
+def check_model_source():
+    code = Path(submission_path).read_text(encoding="utf-8")
+
+    conv_count = code.count("Conv2d")
+    linear_count = code.count("Dense")
+
+    if conv_count != 2:
+        fail()
+
+    if linear_count != 1:
+        fail()
+
 def fail(exc: Exception | None = None):
     if exc is not None:
         traceback.print_exc(file=sys.stderr)
     print(0.0)
     sys.exit(0)
 
+try:
+    check_model_source()
+except Exception as exc:
+    fail(exc)
 
 try:
     y_true = np.load(test_y_path)
